@@ -1,0 +1,40 @@
+{{- if .Values.frontendService.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.frontendService.name }}
+  namespace: {{ .Values.namespace.name }}
+spec:
+  replicas: {{ .Values.frontendService.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.frontendService.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.frontendService.name }}
+    spec:
+      containers:
+        - name: {{ .Values.frontendService.name }}
+          image: {{ .Values.frontendService.image.repository }}:{{ .Values.frontendService.image.tag }}
+          ports:
+            - containerPort: {{ .Values.frontendService.port }}
+          env:
+            - name: MOVIE_SERVICE_URL
+              value: {{ .Values.frontendService.env.movieServiceUrl }}
+            - name: REVIEW_SERVICE_URL
+              value: {{ .Values.frontendService.env.reviewServiceUrl }}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.frontendService.readinessProbe.path }}
+              port: {{ .Values.frontendService.readinessProbe.port }}
+            initialDelaySeconds: {{ .Values.frontendService.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.frontendService.readinessProbe.periodSeconds }}
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.frontendService.livenessProbe.path }}
+              port: {{ .Values.frontendService.livenessProbe.port }}
+            initialDelaySeconds: {{ .Values.frontendService.livenessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.frontendService.livenessProbe.periodSeconds }}
+{{- end }}
+

@@ -1,0 +1,32 @@
+# Global settings
+namespace:
+  name: movie
+  create: false  # Reuse existing movie namespace
+
+# Frontend Service (Angular / NGINX) configuration
+frontendService:
+  enabled: true
+  name: frontend-service
+  image:
+    repository: 543816070942.dkr.ecr.us-east-1.amazonaws.com/bookmyseat-frontend-s
+    tag: "11"
+  replicas: 1
+  port: 80
+  env:
+    movieServiceUrl: http://movie-service:8081/api/v1
+    reviewServiceUrl: http://review-service:8082/api/v1
+  service:
+    type: LoadBalancer
+    port: 80
+    targetPort: 80
+  readinessProbe:
+    path: /
+    port: 80
+    initialDelaySeconds: 10
+    periodSeconds: 10
+  livenessProbe:
+    path: /
+    port: 80
+    initialDelaySeconds: 30
+    periodSeconds: 20
+

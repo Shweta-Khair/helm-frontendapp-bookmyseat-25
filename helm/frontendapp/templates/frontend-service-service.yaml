@@ -1,0 +1,15 @@
+{{- if .Values.frontendService.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.frontendService.name }}
+  namespace: {{ .Values.namespace.name }}
+spec:
+  selector:
+    app: {{ .Values.frontendService.name }}
+  ports:
+    - port: {{ .Values.frontendService.service.port }}
+      targetPort: {{ .Values.frontendService.service.targetPort }}
+  type: {{ .Values.frontendService.service.type }}
+{{- end }}
+
